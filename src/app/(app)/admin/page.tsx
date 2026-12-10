@@ -328,40 +328,84 @@ export default function AdminDashboardPage() {
       )}
 
       {tab === "recovery" && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Recovery &amp; Pickup Coordination</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {data.recoveryRecords.length === 0 ? (
-              <p className="text-sm text-slate-500">
-                No recovery records scheduled yet. Approve a claim in Matches to schedule pickup.
-              </p>
-            ) : (
-              data.recoveryRecords.map((rec) => (
-                <div
-                  key={rec.id}
-                  className="flex items-center justify-between rounded-xl border border-slate-200 p-4 dark:border-slate-800"
-                >
-                  <div>
-                    <p className="font-semibold">{rec.pickup_location}</p>
-                    <p className="text-xs text-slate-500">{rec.pickup_instructions}</p>
+        <div className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Approved Claims Awaiting Pickup Setup</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {data.matches.filter(
+                (m) =>
+                  m.status === "VERIFICATION_APPROVED" &&
+                  !data.recoveryRecords.some((r) => r.match_id === m.id)
+              ).length === 0 ? (
+                <p className="text-sm text-slate-500">
+                  No verified matches awaiting pickup scheduling.
+                </p>
+              ) : (
+                data.matches
+                  .filter(
+                    (m) =>
+                      m.status === "VERIFICATION_APPROVED" &&
+                      !data.recoveryRecords.some((r) => r.match_id === m.id)
+                  )
+                  .map((m) => (
+                    <div
+                      key={m.id}
+                      className="flex items-center justify-between rounded-xl border border-slate-200 p-4 dark:border-slate-800"
+                    >
+                      <div>
+                        <Badge variant="emerald">Verification Approved</Badge>
+                        <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                          {m.explanation}
+                        </p>
+                      </div>
+                      <Link href={`/matches/${m.id}`}>
+                        <Button size="sm" variant="accent">
+                          Schedule Pickup
+                        </Button>
+                      </Link>
+                    </div>
+                  ))
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Recovery &amp; Pickup Coordination</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {data.recoveryRecords.length === 0 ? (
+                <p className="text-sm text-slate-500">
+                  No recovery records scheduled yet. Approve a claim in Matches to schedule pickup.
+                </p>
+              ) : (
+                data.recoveryRecords.map((rec) => (
+                  <div
+                    key={rec.id}
+                    className="flex items-center justify-between rounded-xl border border-slate-200 p-4 dark:border-slate-800"
+                  >
+                    <div>
+                      <p className="font-semibold">{rec.pickup_location}</p>
+                      <p className="text-xs text-slate-500">{rec.pickup_instructions}</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Badge variant={rec.recovery_status === "RETURNED" ? "emerald" : "indigo"}>
+                        {formatStatusLabel(rec.recovery_status)}
+                      </Badge>
+                      <Link href={`/matches/${rec.match_id}`}>
+                        <Button size="sm" variant="outline">
+                          Manage
+                        </Button>
+                      </Link>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Badge variant={rec.recovery_status === "RETURNED" ? "emerald" : "indigo"}>
-                      {formatStatusLabel(rec.recovery_status)}
-                    </Badge>
-                    <Link href={`/matches/${rec.match_id}`}>
-                      <Button size="sm" variant="outline">
-                        Manage
-                      </Button>
-                    </Link>
-                  </div>
-                </div>
-              ))
-            )}
-          </CardContent>
-        </Card>
+                ))
+              )}
+            </CardContent>
+          </Card>
+        </div>
       )}
 
       {tab === "users" && (

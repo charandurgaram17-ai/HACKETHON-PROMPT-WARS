@@ -110,11 +110,14 @@ export function ReportWizard({ reportType }: { reportType: ReportType }) {
         throw new Error(signData.error || "Could not prepare upload.");
       }
 
-      // Upload with real XHR progress tracking directly to private bucket signed URL
+      // Upload with real XHR progress tracking matching Supabase signed-upload FormData protocol
       await new Promise<void>((resolve, reject) => {
+        const formData = new FormData();
+        formData.append("cacheControl", "3600");
+        formData.append("", file);
+
         const xhr = new XMLHttpRequest();
         xhr.open("PUT", signData.signedUrl);
-        xhr.setRequestHeader("Content-Type", file.type);
 
         xhr.upload.onprogress = (evt) => {
           if (evt.lengthComputable) {
@@ -133,7 +136,7 @@ export function ReportWizard({ reportType }: { reportType: ReportType }) {
         };
 
         xhr.onerror = () => reject(new Error("Network error during upload."));
-        xhr.send(file);
+        xhr.send(formData);
       });
 
       setUploadedPath(signData.path);
