@@ -22,6 +22,7 @@ export default async function ProtectedAppLayout({
     <AppShell profile={profile}>
       <SetupBanner
         supabaseConfigured={supabaseConfigured}
+        supabaseSecretConfigured={env.supabaseSecretConfigured}
         geminiConfigured={env.geminiConfigured}
       />
       {children}

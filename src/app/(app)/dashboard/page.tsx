@@ -14,7 +14,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
-import { getCurrentUserWithProfile } from "@/lib/supabase/server";
+import {
+  createServerSupabaseClient,
+  getCurrentUserWithProfile,
+} from "@/lib/supabase/server";
 import { formatRelativeTime, formatStatusLabel } from "@/lib/utils/cn";
 import type {
   ItemReport,
@@ -33,14 +36,15 @@ export default async function DashboardPage({
   const params = await searchParams;
   const { user, profile, supabaseConfigured } = await getCurrentUserWithProfile();
   const adminDb = createAdminSupabaseClient();
+  const db = adminDb ?? (await createServerSupabaseClient());
 
   let myReports: ItemReport[] = [];
   let matches: MatchRecord[] = [];
   let notifications: NotificationRecord[] = [];
   let recoveries: RecoveryRecord[] = [];
 
-  if (supabaseConfigured && user && adminDb) {
-    const { data: reportsData } = await adminDb
+  if (supabaseConfigured && user && db) {
+    const { data: reportsData } = await db
       .from("item_reports")
       .select("*")
       .eq("reporter_id", user.id)
@@ -53,7 +57,7 @@ export default async function DashboardPage({
 
     if (myReportIds.length > 0) {
       const idList = myReportIds.join(",");
-      const { data: matchesData } = await adminDb
+      const { data: matchesData } = await db
         .from("matches")
         .select("*")
         .or(`lost_report_id.in.(${idList}),found_report_id.in.(${idList})`)
@@ -63,7 +67,7 @@ export default async function DashboardPage({
 
       const matchIds = matches.map((m) => m.id);
       if (matchIds.length > 0) {
-        const { data: recoveryData } = await adminDb
+        const { data: recoveryData } = await db
           .from("recovery_records")
           .select("*")
           .in("match_id", matchIds)
@@ -73,7 +77,7 @@ export default async function DashboardPage({
       }
     }
 
-    const { data: notifData } = await adminDb
+    const { data: notifData } = await db
       .from("notifications")
       .select("*")
       .eq("user_id", user.id)

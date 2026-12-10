@@ -193,6 +193,7 @@ export default async function LandingPage() {
         <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
           <SetupBanner
             supabaseConfigured={env.supabaseConfigured}
+            supabaseSecretConfigured={env.supabaseSecretConfigured}
             geminiConfigured={env.geminiConfigured}
           />
         </div>

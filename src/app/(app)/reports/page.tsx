@@ -4,7 +4,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
-import { getCurrentUserWithProfile } from "@/lib/supabase/server";
+import {
+  createServerSupabaseClient,
+  getCurrentUserWithProfile,
+} from "@/lib/supabase/server";
 import { formatRelativeTime, formatStatusLabel } from "@/lib/utils/cn";
 import type { ItemReport } from "@/types/database";
 
@@ -13,10 +16,11 @@ export const dynamic = "force-dynamic";
 export default async function MyReportsPage() {
   const { user } = await getCurrentUserWithProfile();
   const adminDb = createAdminSupabaseClient();
+  const db = adminDb ?? (await createServerSupabaseClient());
 
   let reports: ItemReport[] = [];
-  if (user && adminDb) {
-    const { data } = await adminDb
+  if (user && db) {
+    const { data } = await db
       .from("item_reports")
       .select("*")
       .eq("reporter_id", user.id)
